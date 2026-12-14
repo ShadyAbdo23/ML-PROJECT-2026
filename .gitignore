@@ -52,7 +52,3 @@ dist/
 # Personal study documents
 MEMBER2_CODE_EXPLANATION.pdf
 GUI_CODE_EXPLANATION.pdf
-
-# Claude Code local settings
-.claude/
-CLAUDE.local.md
