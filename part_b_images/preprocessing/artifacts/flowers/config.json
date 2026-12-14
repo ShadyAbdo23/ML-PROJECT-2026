@@ -1,0 +1,20 @@
+{
+  "img_size": 64,
+  "hist_bins": 16,
+  "random_state": 42,
+  "pca_variance": 0.95,
+  "pca_components": 498,
+  "feature_size_before_pca": 1812,
+  "classes": [
+    "daisy",
+    "dandelion",
+    "rose",
+    "sunflower",
+    "tulip"
+  ],
+  "split": {
+    "train": 3021,
+    "val": 648,
+    "test": 648
+  }
+}

@@ -1,0 +1,19 @@
+artifacts/flowers/
+├── flowers_features.npz     ← للـ Member 4
+├── scaler.joblib            ← للـ GUI
+├── pca.joblib               ← للـ GUI
+├── label_encoder.joblib     ← للـ GUI
+├── config.json              ← للتقرير
+├── class_distribution.png   ← للتقرير
+└── sample_images.png        ← للتقرير
+--------------------------------------
+-how to read the output(for member 4):
+------------------------
+import numpy as np
+d = np.load("artifacts/flowers/flowers_features.npz")
+
+# بعد PCA (أسرع لـ KNN وK-Means)
+X_train, X_val, X_test = d["Xpca_train"], d["Xpca_val"], d["Xpca_test"]
+# أو من غير PCA
+# X_train = d["X_train"] ...
+y_train, y_val, y_test = d["y_train"], d["y_val"], d["y_test"]
