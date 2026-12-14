@@ -1,0 +1,18 @@
+# Tested with Python 3.14.4 on Windows 11.
+# The saved models were created with scikit-learn 1.10.0: keep this exact version,
+# other versions may fail to load the .pkl / .joblib files or give different results.
+# Tkinter (used by the GUI) comes with the standard Windows Python installer, so it is not listed here.
+
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+scipy==1.18.1
+joblib==1.6.0
+matplotlib==3.11.2
+seaborn==0.13.2
+pillow==12.3.0
+scikit-image==0.26.0
+nltk==3.10.4
+
+# Runs the notebooks (VS Code Jupyter extension or any Jupyter front end)
+ipykernel==7.4.0
