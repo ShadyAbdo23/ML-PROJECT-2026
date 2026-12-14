@@ -30,6 +30,7 @@ The full report is in [`docs/Final_Project_Report.pdf`](docs/Final_Project_Repor
 | A | Medical Cost Personal Datasets (`insurance.csv`) | [Kaggle: mirichoi0218/insurance](https://www.kaggle.com/datasets/mirichoi0218/insurance) | 1,338 rows (1,337 after removing 1 duplicate), 6 features + target | Yes: `part_a_numerical/data/insurance.csv` |
 | B | Flowers Recognition | [Kaggle: alxmamaev/flowers-recognition](https://www.kaggle.com/datasets/alxmamaev/flowers-recognition) | 4,317 images, 5 classes (daisy, dandelion, rose, sunflower, tulip) | No (about 240 MB). The extracted features are included. |
 | C | SMS Spam Collection | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) | 5,572 messages (5,169 after removing 403 duplicates) | Yes: `part_c_text/data/SMSSpamCollection` |
+| C (bonus) | ASTD: Arabic Sentiment Tweets Dataset | [GitHub: mahmoudnabil/ASTD](https://github.com/mahmoudnabil/ASTD) | 10,006 Egyptian tweets; POS vs NEG used: 2,483 (2,462 after cleaning) | Yes: `part_c_text/data/arabic/ASTD_Tweets.txt` |
 
 **Flower images (only needed to re-run the feature extraction):** download the Kaggle dataset and place the five
 class folders in `part_b_images/preprocessing/flowers/` (see [`part_b_images/data/README.md`](part_b_images/data/README.md)).
@@ -54,15 +55,19 @@ ML-PROJECT-2026/
 │   ├── preprocessing/flowers_data_prep.py    resize, normalize, HOG + HSV histogram, split, scaler, PCA
 │   ├── preprocessing/artifacts/flowers/      features (.npz), scaler, PCA, label encoder, plots
 │   ├── flowers_models.ipynb                  Logistic Regression, KNN, K-Means (tuning, evaluation)
+│   ├── bonus_ensemble.ipynb                  bonus: soft voting and stacking vs the base models
 │   ├── predict_flower.py                     prediction function used by the GUI
 │   ├── models/                               3 saved models + flowers_models_info.json
 │   └── results/                              tuning results, confusion matrices, cluster mapping
 ├── part_c_text/
-│   ├── data/SMSSpamCollection
+│   ├── data/SMSSpamCollection, data/arabic/ASTD_Tweets.txt
 │   ├── preprocessing/preprocessing.py        text cleaning function
+│   ├── preprocessing/arabic_preprocessing.py Arabic cleaning: normalization, diacritics, negation-aware stopwords
 │   ├── SMS_Spam_Classification.ipynb         EDA, cleaning, TF-IDF, Logistic Regression, Linear SVM
+│   ├── bonus_arabic_sentiment.ipynb          bonus: Arabic tweet sentiment (Logistic Regression, Linear SVM)
 │   ├── predict_sms.py                        prediction function used by the GUI
 │   ├── models/sms_spam_model.pkl             Linear SVM + fitted TF-IDF vectorizer
+│   ├── models/arabic_sentiment_model.pkl     bonus: Linear SVM + character n-gram TF-IDF
 │   └── results/                              plots and model_comparison.csv (validation + test)
 ├── gui/
 │   ├── main.py                               main window with three tabs
@@ -70,6 +75,7 @@ ML-PROJECT-2026/
 ├── docs/
 │   ├── Final_Project_Report.pdf / .docx
 │   └── screenshots/                          screenshots of the running GUI
+├── test_examples/                            ready inputs and expected results for the GUI demo
 ├── requirements.txt
 └── README.md
 ```
@@ -130,9 +136,11 @@ so it must run with its own folder as the working directory (the VS Code default
 | A3 | `part_a_numerical/bonus_linear_regression_from_scratch.ipynb` | bonus |
 | B1 | `part_b_images/preprocessing/flowers_data_prep.py` | optional, needs the images: run `python flowers_data_prep.py` inside `part_b_images/preprocessing/` |
 | B2 | `part_b_images/flowers_models.ipynb` | uses the saved features; about 30 seconds |
+| B3 | `part_b_images/bonus_ensemble.ipynb` | bonus; about 15 seconds |
 | C1 | `part_c_text/SMS_Spam_Classification.ipynb` | needs internet the first time (NLTK stopwords) |
+| C2 | `part_c_text/bonus_arabic_sentiment.ipynb` | bonus; needs NLTK stopwords (same as C1) |
 
-All notebooks above (A1, A2, A3, B2, C1) were executed from top to bottom with the versions in `requirements.txt`
+All notebooks above (A1, A2, A3, B2, B3, C1, C2) were executed from top to bottom with the versions in `requirements.txt`
 and reproduced the saved results.
 
 ## Saved models
@@ -180,9 +188,35 @@ K-Means silhouette score: 0.0138 (train) and 0.0140 (test).
 
 ## Bonus
 
-**Linear Regression from scratch** (`part_a_numerical/bonus_linear_regression_from_scratch.ipynb`): batch gradient
+All three bonuses are implemented (details in Chapter 5 of the report).
+
+**1. Linear Regression from scratch** (`part_a_numerical/bonus_linear_regression_from_scratch.ipynb`): batch gradient
 descent written with NumPy only, learning rate tuned on the validation set (0.5, 229 iterations). It learns the same
 coefficients as scikit-learn (largest difference 0.04) and reaches the same test results (MAE 4,205.65, RMSE 5,959.32, R² 0.8004).
+
+**2. Ensemble methods** (`part_b_images/bonus_ensemble.ipynb`): Logistic Regression and KNN from Part B combined with
+**soft voting** (weight tuned on validation) and **stacking** (5-fold out-of-fold probabilities + Logistic Regression
+meta-model), compared on the same 648 test images:
+
+| Model | Val accuracy | Test accuracy | Test macro F1 |
+|---|---|---|---|
+| Logistic Regression | 0.4599 | 0.4923 | 0.4804 |
+| KNN | 0.4444 | 0.4645 | 0.4457 |
+| Soft Voting (equal weights) | 0.4923 | 0.5108 | 0.4918 |
+| Stacking (meta C=10) | 0.4938 | 0.5108 | 0.5026 |
+
+The two models disagree on 55.6% of the validation images, so combining them helps (+1.9 points); the gain is limited
+because both use the same hand-crafted features.
+
+**3. Arabic text classification** (`part_c_text/bonus_arabic_sentiment.ipynb`): positive vs negative sentiment of
+Egyptian tweets (ASTD). Arabic preprocessing: diacritics and tatweel removal, letter normalization (أ/إ/آ → ا, ى → ي,
+ة → ه), elongation reduction, hashtag splitting, NLTK + Egyptian stopwords **keeping negation words** (لا، مش، ما، لم).
+Features: character 2–5-gram TF-IDF (25,980 features, chosen on validation against words, bigrams and ISRI stems).
+
+| Model | Val macro F1 | Test accuracy | Test macro F1 |
+|---|---|---|---|
+| Logistic Regression (C=1, balanced) | 0.7741 | 0.7811 | 0.7549 |
+| Linear SVM (C=0.1, balanced, selected) | 0.7813 | 0.7838 | 0.7574 |
 
 ## Known limitations
 
@@ -193,13 +227,11 @@ coefficients as scikit-learn (largest difference 0.04) and reaches the same test
 
 ## Team contributions
 
-Based on the Git history and the notes in the repository. Full names and student IDs are completed in the report cover page.
-
-| Member | GitHub account | Work |
-|---|---|---|
-| Member 1 | ShadyAbdo23 | Part A data preparation (EDA, cleaning, split, preprocessing pipeline) and the bonus (Linear Regression from scratch) |
-| Member 2 | Ziad-Elrawy-16 | Part A models: Linear Regression, KNN Regressor, tuning, evaluation, `predict_insurance.py` |
-| Member 3 | (uploaded by Ali Mohamed Abdelsalam) | Part B data preparation: `flowers_data_prep.py` (HOG + color features, split, scaler, PCA) |
-| Member 4 | Ali Mohamed Abdelsalam | Part B models: Logistic Regression, KNN, K-Means, evaluation |
-| Member 5 | *(to be completed)* | GUI and integration |
-| Part C | zz(06) | Part C: SMS data cleaning, TF-IDF, Logistic Regression, Linear SVM, evaluation |
+| Member | Name | Student ID | GitHub account | Work |
+|---|---|---|---|---|
+| 1 | شادي عبده محمد | 212400515 | ShadyAbdo23 | Part A data preparation (EDA, cleaning, split, preprocessing pipeline); bonuses: Linear Regression from scratch, ensemble methods, Arabic sentiment; GUI test examples |
+| 2 | زياد محمد محمد الراوي | 212400451 | Ziad-Elrawy-16 | Part A models: Linear Regression, KNN Regressor, tuning, evaluation, `predict_insurance.py` |
+| 3 | مصطفي محمود مصطفي | 212400798 | – | Part B data preparation: `flowers_data_prep.py` (HOG + color features, split, scaler, PCA) |
+| 4 | علي محمد عبد السلام | 212400617 | Ali-Mohamed-Abdelsalam | Part B models: Logistic Regression, KNN, K-Means, evaluation |
+| 5 | زياد عمرو جمال | 212400446 | zz(06) | Part C: SMS data cleaning, TF-IDF, Logistic Regression, Linear SVM, evaluation |
+| 6 | خالد احمد حمدي | 212400404 | – | GUI and integration, prediction helpers, requirements, README, report |
