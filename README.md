@@ -114,6 +114,9 @@ The window has three tabs:
 
 The GUI only loads the saved files. It never trains a model or fits a scaler, PCA, TF-IDF vectorizer or label encoder.
 
+**Test examples:** ready inputs for every tab (insurance cases, 11 new flower images, spam/ham messages, error cases)
+with the expected result of each model are in [`test_examples/`](test_examples/README.md).
+
 ## Running the notebooks
 
 Open a notebook in VS Code (with the Python and Jupyter extensions), choose the Python interpreter where the
