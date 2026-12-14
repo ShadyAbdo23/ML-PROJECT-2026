@@ -1,0 +1,53 @@
+Member 4 - Part B (Images) - Models: Logistic Regression, KNN, K-Means
+=====================================================================
+
+Member 4/
+├── flowers_models.ipynb     <- all the work + discussion, already run (outputs saved)
+├── models/                  <- saved models (for the GUI)
+│   ├── flowers_logistic_regression.joblib   (best model, default)
+│   ├── flowers_knn.joblib
+│   ├── flowers_kmeans.joblib
+│   └── flowers_models_info.json             (which model is default + hyperparameters)
+└── results/                 <- tables + figures for the report
+    ├── model_comparison.csv, test_per_class_metrics.csv
+    ├── confusion_matrices.png  (+ one csv per model)
+    ├── lr_tuning_*.csv/png, knn_tuning_*.csv/png
+    └── kmeans_cluster_to_label_mapping.csv
+
+--------------------------------------------------------------
+How to use a saved model on a NEW image (for the GUI):
+--------------------------------------------------------------
+Each .joblib file is a dict:
+  "model"            -> the fitted sklearn model
+  "use_pca"          -> True/False: apply Member 3's PCA to the features or not
+  "classes"          -> ['daisy', 'dandelion', 'rose', 'sunflower', 'tulip']
+  "cluster_to_label" -> (K-Means only) cluster id -> class index
+
+Feature extraction for a new image is Member 3's code
+(Member 3/ML project Member 3/flowers_data_prep.py -> transform_new_image)
+together with Member 3's scaler.joblib and pca.joblib:
+
+    import joblib
+    from PIL import Image
+    from flowers_data_prep import transform_new_image     # Member 3's file
+
+    A = "Member 3/ML project Member 3/artifacts/flowers/"
+    scaler = joblib.load(A + "scaler.joblib")
+    pca    = joblib.load(A + "pca.joblib")
+
+    b = joblib.load("Member 4/models/flowers_logistic_regression.joblib")
+    x = transform_new_image(Image.open("some_flower.jpg"), scaler, pca if b["use_pca"] else None)
+
+    label = b["classes"][b["model"].predict(x)[0]]
+    probs = b["model"].predict_proba(x)[0]      # LR and KNN only
+
+    # K-Means:
+    k = joblib.load("Member 4/models/flowers_kmeans.joblib")
+    xk = transform_new_image(Image.open("some_flower.jpg"), scaler, pca)   # K-Means always uses PCA
+    label = k["classes"][k["cluster_to_label"][k["model"].predict(xk)[0]]]
+
+Do NOT retrain anything in the GUI, only load these files.
+
+Note: LR and KNN use the FULL features (use_pca = False). K-Means uses PCA.
+Versions used: scikit-learn 1.10 (same as Member 3), numpy, pandas, matplotlib, joblib.
+To re-run the notebook: open it from inside the "Member 4" folder and Run All (~1 minute).

@@ -1,0 +1,31 @@
+{
+  "best_model": "logistic_regression (chosen by validation accuracy)",
+  "classes": [
+    "daisy",
+    "dandelion",
+    "rose",
+    "sunflower",
+    "tulip"
+  ],
+  "logistic_regression": {
+    "C": 0.001,
+    "use_pca": false
+  },
+  "knn": {
+    "n_neighbors": 7,
+    "weights": "distance",
+    "metric": "cosine",
+    "use_pca": false
+  },
+  "kmeans": {
+    "n_clusters": 5,
+    "use_pca": true,
+    "cluster_to_label": {
+      "0": "tulip",
+      "1": "daisy",
+      "2": "dandelion",
+      "3": "sunflower",
+      "4": "dandelion"
+    }
+  }
+}
