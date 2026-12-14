@@ -7,6 +7,8 @@ from nltk.corpus import stopwords
 nltk.download('stopwords', quiet=True)
 
 stop_words = set(stopwords.words('english'))
+negation_words = {'not', 'no', 'nor'}
+stop_words = stop_words - negation_words
 
 def preprocess_text(text):
     text = html.unescape(str(text))
