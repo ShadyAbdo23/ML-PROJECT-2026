@@ -13,6 +13,20 @@ models in one Tkinter desktop GUI.
 
 The full report is in [`docs/Final_Project_Report.pdf`](docs/Final_Project_Report.pdf) (editable version: [`docs/Final_Project_Report.docx`](docs/Final_Project_Report.docx)).
 
+**Bonuses (all three):** Linear Regression from scratch with NumPy (Part A), soft voting and stacking ensembles
+(Part B) and Arabic tweet sentiment classification (Part C). See [Bonus](#bonus).
+
+## Quick start
+
+```bat
+git clone https://github.com/ShadyAbdo23/ML-PROJECT-2026.git
+cd ML-PROJECT-2026
+python -m pip install -r requirements.txt
+python gui/main.py
+```
+
+Ready inputs for every GUI tab, with the expected result of each model, are in [`test_examples/`](test_examples/README.md).
+
 ## Objectives
 
 1. Explore and clean real, raw datasets (missing values, duplicates, encoding, scaling).
